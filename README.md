@@ -1,11 +1,11 @@
 # 外部审核应对（external-audit-response）
 
-> 主色：`#C8102E`
-> 范式：混合式双版（MD + HTML），由 `scripts/build_report.py` 生成。
+> 范式：审核迎检交互式，产出 txt + md（迎检建议 + 表格检查表 + 注意事项），可直接打印核对。
+> 内核提示词见 `references/audit_response_spec.md`（忠实移植自 IMA 知识库「审核迎检可直接复制提示词（输出含表格检查表）」）。
 
 ## 简介
 
-面向体系经理与对接人的外部审核应对助手。覆盖认证机构第三方审核（初评/监督/复评/特殊）与客户第二方审核的迎审筹备与现场应对：分阶段准备清单、分部门模拟问答、不符合项应对建议。
+面向体系经理与对接人的外部审核迎检助手。通过 3 步强制交互确认（审核性质 / 所属行业 / 审核准则）锁定前提后，输出可直接核对的迎检建议、表格形式迎接审核检查表与核心注意事项。覆盖认证机构第三方审核（初评/监督/复评/特殊）与客户第二方审核。
 
 ## 适用角色
 
@@ -16,33 +16,32 @@
 
 ```
 external-audit-response/
-├── SKILL.md                  # 技能定义（10 节结构 + TRACE 自评）
-├── README.md                 # 本文件
+├── SKILL.md                    # 技能定义（10 节结构 + TRACE 自评）
+├── README.md                   # 本文件
 ├── scripts/
-│   └── build_report.py       # 双版应对手册生成器（MD + HTML）
+│   └── build_report.py         # 迎检文档生成器（txt + md）
 └── references/
-    └── clause_index.md       # 审核关注点与标准条款对应索引
+    ├── audit_response_spec.md  # 审核迎检完整提示词（3步确认/检查表/红线）
+    └── clause_index.md         # 审核关注点与标准条款对应索引
 ```
 
 ## 快速开始
 
-1. 调用技能，提供：审核类型（第三方/二方）、标准、预计日期、范围。
-2. 获取倒推式准备清单与分部门模拟问答。
-3. 运行脚本产出应对手册双版：
+1. 调用技能，Agent 先按 3 步确认审核性质、所属行业、审核准则（已明确项不重复问）。
+2. 确认后，Agent 输出迎检建议 + 表格检查表 + 注意事项，并请你核对。
+3. 也可将确认信息写入 JSON，运行脚本直接生成文档：
 
 ```bash
-python scripts/build_report.py --input sample.json --md-out output/response_handbook.md --html-out output/response_handbook.html
-# 或使用内置演示数据：
-python scripts/build_report.py
+python scripts/build_report.py --input info.json --out-dir .
 ```
 
-## 报告双版说明
-
-- **MD 版**：适合任务分发、逐项打勾与版本管理。
-- **HTML 版**：适合迎审启动会演示，主色 `#C8102E`，含准备清单甘特式分段与部门问答卡。
+info.json 示例：
+```json
+{"audit_nature":"第三方认证","industry":"汽车行业","criteria":"IATF16949:2016"}
+```
 
 ## 注意事项
 
-- 所有正式交涉与应答口径由企业人员确认，技能仅提供方法与模拟。
+- 所有正式交涉与应答口径由企业人员确认，技能仅提供方法与核对清单。
 - 标准条款以 ISO 9001:2015 / IATF 16949:2016 为准；企业认证合同特殊要求以「待企业补充」标注。
 - 演示数据为内置小样本，正式使用前请替换为真实资料。
